@@ -42,9 +42,9 @@ SEATS, THRESHOLD = 120, 0.0325
 
 PETEK_URL = "https://www.thepetek.com/results"
 OFFICIAL_URL = "https://votes26.bechirot.gov.il/"
-SITE_URL = "https://beezer34.github.io/israel/"
+SITE_URL = "https://arikellman.github.io/israel/"
 
-UA = "politics-decoded-family-site/2.0 (+https://beezer34.github.io/israel/)"
+UA = "politics-decoded-family-site/2.0 (+https://arikellman.github.io/israel/)"
 # News sites block unknown bots, so the news fetch identifies as a normal browser.
 NEWS_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 # Headlines for the daily issue: Ynet's Hebrew feeds (main news and news flashes) and the Jerusalem Post.
