@@ -3383,7 +3383,7 @@
                         <div class="text-base text-slate-500">${t(p.leader)}</div>
                         <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-sm font-bold" style="${p.threshold ? 'background:#E1E7F1;color:#3A4562' : `background:${p.color};color:${p.ink}`}">${status}</span>
                     </div>
-                    <button type="button" onclick="closeParty()" class="shrink-0 w-9 h-9 rounded-full border border-slate-600 text-slate-400 hover:text-ink hover:border-slate-400" aria-label="${he ? 'סגירה' : 'Close'}"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" onclick="closeParty()" class="shrink-0 w-9 h-9 rounded-full border border-slate-600 text-slate-400 hover:text-ink hover:border-slate-400" aria-label="${he ? 'סגירה' : 'Close'}"><span aria-hidden="true" class="text-lg leading-none">✕</span></button>
                 </div>
                 <div class="space-y-5 text-base text-slate-300 leading-relaxed">
                     <section>${h('In plain words', 'במילים פשוטות')}<p class="text-ink">${t(PARTY_ABOUT[p.id] || p.desc)}</p></section>
