@@ -1104,6 +1104,12 @@
         /* Centre a marker on its position in both directions */
         .mark-center { transform: translateX(-50%); }
         html[dir="rtl"] .mark-center { transform: translateX(50%); }
+        .party-link { all: unset; cursor: pointer; text-decoration: underline; text-decoration-color: #C9D2E1; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+        .party-link:hover { text-decoration-color: currentColor; }
+        .party-link:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; border-radius: 4px; }
+        .party-dialog { width: calc(100% - 2rem); max-width: 40rem; max-height: 88vh; overflow: auto; padding: 0; border: 1px solid var(--line); border-radius: 1rem; background: #fff; color: var(--ink); box-shadow: 0 20px 50px rgba(15, 23, 42, .25); }
+        .party-dialog::backdrop { background: rgba(15, 23, 42, .45); }
+        .seat-click { cursor: pointer; }
     </style>
 </head>
 <body class="antialiased selection:bg-sky-100 selection:text-ink">
@@ -2743,10 +2749,10 @@
                 : (lang === 'he' ? `הספירה עד כה, ${countShort('he')} (מנדטים מתוך 120)` : `The count so far, ${countShort('en')} (seats out of 120)`);
             const sorted = example ? exampleParties : parties.filter(p => !p.threshold).sort((a, b) => b.seats - a.seats);
             document.getElementById('israel-seat-bar').innerHTML = sorted.map(p =>
-                `<div class="h-full flex items-center justify-center text-xs font-bold" style="width:${(p.seats / 120) * 100}%;background:${p.color};color:${p.ink}" title="${plabel(p)}: ${p.seats}">${p.seats}</div>`
+                `<div class="h-full flex items-center justify-center text-xs font-bold${example ? '' : ' seat-click'}" ${example ? '' : `onclick="openParty('${p.id}')"`} style="width:${(p.seats / 120) * 100}%;background:${p.color};color:${p.ink}" title="${plabel(p)}: ${p.seats}">${p.seats}</div>`
             ).join('');
             document.getElementById('israel-seat-legend').innerHTML = sorted.map(p =>
-                `<span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${p.color}"></span>${plabel(p)} ${p.seats}</span>`
+                `<span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${p.color}"></span>${example ? plabel(p) : partyLink(p, plabel(p))} ${p.seats}</span>`
             ).join('');
         }
 
@@ -2758,7 +2764,7 @@
                 : '';
             document.getElementById('stance-table').innerHTML = parties.map(p => `
                 <tr class="border-b border-slate-800">
-                    <td class="py-3 pe-3"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm shrink-0" style="background:${p.color}"></span><span class="font-semibold text-ink">${t(p.name)}</span></div><div class="text-sm text-slate-400 ms-5">${t(p.leader)}</div>${tag(p) ? `<div class="ms-5 mt-1 inline-block text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200">${tag(p)}</div>` : ''}</td>
+                    <td class="py-3 pe-3"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm shrink-0" style="background:${p.color}"></span><span class="font-semibold text-ink">${partyLink(p, t(p.name))}</span></div><div class="text-sm text-slate-400 ms-5">${t(p.leader)}</div>${tag(p) ? `<div class="ms-5 mt-1 inline-block text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200">${tag(p)}</div>` : ''}</td>
                     <td class="py-3 pe-3">${t(p.stance.sec)}</td>
                     <td class="py-3 pe-3">${t(p.stance.draft)}</td>
                     <td class="py-3 pe-3">${t(p.stance.court)}</td>
@@ -2861,7 +2867,7 @@
             parties.filter(p => p.seats > 0).forEach(p => { for (let i = 0; i < p.seats; i++) seatParty.push(p); });
             document.getElementById('results-hemicycle').innerHTML = seatCoords.map((pt, i) => {
                 const p = seatParty[i];
-                return p ? `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="5.2" fill="${p.color}"><title>${esc(plabel(p))}: ${p.seats}</title></circle>` : '';
+                return p ? `<circle class="seat-click" onclick="openParty('${p.id}')" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="5.2" fill="${p.color}"><title>${esc(plabel(p))}: ${p.seats}</title></circle>` : '';
             }).join('');
 
             // Blocs against 61
@@ -2885,7 +2891,7 @@
             };
             document.getElementById('results-rows').innerHTML = rows.map(p => `
                 <tr class="${p.seats ? '' : 'opacity-60'}">
-                    <td><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm shrink-0" style="background:${p.color}"></span><span class="font-semibold text-ink">${t(p.name)}</span></div><div class="text-sm text-slate-400 ms-5">${t(p.leader)}</div></td>
+                    <td><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm shrink-0" style="background:${p.color}"></span><span class="font-semibold text-ink">${partyLink(p, t(p.name))}</span></div><div class="text-sm text-slate-400 ms-5">${t(p.leader)}</div></td>
                     <td class="text-end tabular-nums">${fmtPct(p.result.pct)}%</td>
                     <td class="text-end"><span class="inline-block min-w-[2.25rem] text-center px-2 py-0.5 rounded-full text-sm font-bold" style="${p.seats ? `background:${p.color};color:${p.ink}` : ''}">${p.seats || '0'}</span></td>
                     <td class="text-end">${diff(p)}</td>
@@ -3081,7 +3087,8 @@
                 return `<button type="button" onclick="selectCompassNode('${n.key}')" aria-pressed="${on}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm border ${on ? 'border-sky-400 bg-slate-800' : 'border-slate-700 bg-slate-900'} text-slate-200 hover:border-slate-500"><span class="w-2.5 h-2.5 rounded-full" style="background:${n.color}"></span>${t(n.label)} <span class="text-slate-400">(${t(n.sub)})</span></button>`;
             }).join('');
             const sel = compassNodes.find(c => c.key === currentCompass);
-            document.getElementById('compass-readout').innerHTML = sel ? t(sel.desc)
+            const more = sel ? parties.filter(p => p.id === sel.key || (sel.key === 'haredi' && ['shas', 'utj'].includes(p.id))) : [];
+            document.getElementById('compass-readout').innerHTML = sel ? t(sel.desc) + `<div class="mt-3 flex flex-wrap gap-2">${more.map(p => `<button type="button" onclick="openParty('${p.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-600 hover:border-slate-400 text-sm font-semibold text-ink"><i class="fa-solid fa-circle-info"></i>${lang === 'he' ? `עוד על ${t(p.name)}` : `More about ${t(p.name)}`}</button>`).join('')}</div>`
                 : `<span class="text-slate-400">${lang === 'he' ? 'לחצו על מפלגה במפה או ברשימה למעלה כדי לראות למה היא ממוקמת שם.' : 'Click a party on the map or in the list above to see why it sits where it does.'}</span>`;
         }
 
@@ -3299,6 +3306,98 @@
             seatCoords.sort((a, b) => b.angle - a.angle);
         })();
 
+
+        // Plain-words summary of each party, shown in the party popup
+        const PARTY_ABOUT = {
+            jointlist: { en: "An alliance of three Arab-led parties: Hadash (a Jewish-Arab socialist party), Ta'al and Balad. Its main goals are equal rights and budgets for Arab citizens, an end to Israeli control of the West Bank and a Palestinian state next to Israel. On the economy it leans left: more welfare and workers' rights.",
+                         he: 'ברית של שלוש מפלגות בהובלה ערבית: חד״ש (מפלגה סוציאליסטית יהודית-ערבית), תע״ל ובל״ד. המטרות העיקריות שלה הן שוויון בזכויות ובתקציבים לאזרחים הערבים, סיום השליטה הישראלית בגדה המערבית ומדינה פלסטינית לצד ישראל. בכלכלה היא נוטה שמאלה: יותר רווחה וזכויות עובדים.' },
+            raam: { en: "The political arm of the southern branch of the Islamic Movement. Most of its voters are Arab citizens, especially Bedouin in the Negev. It is religiously conservative but practical: it focuses on fighting crime in Arab towns, housing, roads and services, and was the first Arab party to sit in an Israeli government (2021–22).",
+                    he: 'הזרוע הפוליטית של הפלג הדרומי של התנועה האסלאמית. רוב מצביעיה אזרחים ערבים, ובמיוחד בדואים בנגב. היא שמרנית בענייני דת אבל מעשית: מתמקדת במאבק בפשיעה ביישובים הערביים, בדיור, בכבישים ובשירותים, והייתה המפלגה הערבית הראשונה שישבה בממשלה בישראל (2021–2022).' },
+            democrats: { en: "The main left-wing party, formed when Labor, which founded the state and led it for decades, merged with Meretz. It wants to separate from the Palestinians on the way to two states, protect the Supreme Court, keep religious law out of matters like marriage and Shabbat transport, and spend more on welfare, health and education.",
+                         he: 'מפלגת השמאל המרכזית, שנוצרה מאיחוד העבודה, שהקימה את המדינה והנהיגה אותה עשרות שנים, עם מרצ. היא רוצה היפרדות מהפלסטינים בדרך לשתי מדינות, הגנה על בית המשפט העליון, הפרדה בין ההלכה לנושאים כמו נישואים ותחבורה בשבת, ויותר השקעה ברווחה, בבריאות ובחינוך.' },
+            yashar: { en: "A new centrist party led by former army chief Gadi Eisenkot. It presents itself as security-minded but moderate: tough on Israel's enemies, against the 2023 changes to the courts, for drafting Haredi men and for a state inquiry into October 7. Its leaders come from both the center and the moderate religious right.",
+                      he: 'מפלגת מרכז חדשה בראשות הרמטכ״ל לשעבר גדי איזנקוט. היא מציגה את עצמה כביטחונית אבל מתונה: תקיפה מול אויבי ישראל, נגד השינויים במערכת המשפט של 2023, בעד גיוס חרדים ובעד ועדת חקירה ממלכתית ל-7 באוקטובר. המנהיגים שלה באים גם מהמרכז וגם מהימין הדתי המתון.' },
+            bluewhite: { en: "Benny Gantz's centrist party. It stood for unity between right and left, a strong army and protecting the courts. It collapsed in the polls and withdrew before the 2026 election, so it has no seats.",
+                         he: 'מפלגת המרכז של בני גנץ. היא דגלה באחדות בין ימין לשמאל, בצבא חזק ובהגנה על בתי המשפט. היא קרסה בסקרים ופרשה לפני בחירות 2026, ולכן אין לה מנדטים.' },
+            together: { en: "A joint list for the 2026 election of two quite different parties. Bennett's party is right-wing on security and opposes a Palestinian state. Lapid's Yesh Atid is centrist and secular, focused on the middle class, drafting Haredi men and keeping religion out of daily life. Both oppose the 2023 changes to the courts. The list broke up in December 2026.",
+                        he: 'רשימה משותפת לבחירות 2026 של שתי מפלגות שונות למדי. המפלגה של בנט ימנית בביטחון ומתנגדת למדינה פלסטינית. יש עתיד של לפיד מרכזית וחילונית, ומתמקדת במעמד הביניים, בגיוס חרדים ובהרחקת הדת מחיי היומיום. שתיהן מתנגדות לשינויים במערכת המשפט של 2023. הרשימה התפרקה בדצמבר 2026.' },
+            beiteinu: { en: "Avigdor Lieberman's party, started by immigrants from the former Soviet Union. It combines a hard line on security with a firmly secular agenda: draft everyone, civil marriage, public transport on Shabbat and less public money for Haredi institutions.",
+                        he: 'המפלגה של אביגדור ליברמן, שהוקמה בידי עולים מברית המועצות לשעבר. היא משלבת קו נוקשה בביטחון עם סדר יום חילוני מובהק: גיוס לכולם, נישואים אזרחיים, תחבורה ציבורית בשבת ופחות כסף ציבורי למוסדות חרדיים.' },
+            reservists: { en: "A new joint list built around soldiers who served in the reserves during the war. It is right of center on security, and its main issues are making everyone serve and lowering the cost of living. It did not pass the threshold.",
+                          he: 'רשימה משותפת חדשה שנבנתה סביב לוחמי מילואים ששירתו במלחמה. היא מימין למרכז בביטחון, והנושאים העיקריים שלה הם שירות לכולם והורדת יוקר המחיה. היא לא עברה את אחוז החסימה.' },
+            likud: { en: "Israel's largest right-wing party and Netanyahu's party. It opposes a Palestinian state, favors military pressure on Israel's enemies and free-market economics, and led the 2023 push to limit the Supreme Court's powers. It usually governs together with the religious and Haredi parties.",
+                     he: 'מפלגת הימין הגדולה בישראל והמפלגה של נתניהו. היא מתנגדת למדינה פלסטינית, תומכת בלחץ צבאי על אויבי ישראל ובכלכלת שוק חופשי, והובילה ב-2023 את המהלך להגביל את סמכויות בית המשפט העליון. בדרך כלל היא מקימה ממשלות עם המפלגות הדתיות והחרדיות.' },
+            amcha: { en: "A new right-wing party led by retired general Ofer Winter. It is hawkish on security, wants Haredi men drafted and says leaders responsible for the failures of October 7 should step aside. It did not pass the threshold.",
+                     he: 'מפלגת ימין חדשה בראשות האלוף במילואים עופר וינטר. היא ניצית בביטחון, רוצה לגייס חרדים ואומרת שהמנהיגים האחראים לכישלונות 7 באוקטובר צריכים לפנות את מקומם. היא לא עברה את אחוז החסימה.' },
+            shas: { en: "The party of Sephardi and Mizrahi Haredim (Jews whose families came mostly from the Middle East and North Africa). It wants Jewish law to shape public life on matters like marriage and Shabbat, protects yeshiva students from the draft and pushes for welfare help for poorer families. It usually sides with the right.",
+                    he: 'המפלגה של החרדים הספרדים והמזרחים (יהודים שמשפחותיהם הגיעו בעיקר מהמזרח התיכון ומצפון אפריקה). היא רוצה שההלכה תעצב את החיים הציבוריים בנושאים כמו נישואים ושבת, מגינה על הפטור מגיוס לתלמידי ישיבות ודוחפת לסיוע ברווחה למשפחות עניות. בדרך כלל היא מצטרפת לימין.' },
+            utj: { en: "The party of Ashkenazi Haredim (families mostly from Europe). Its top priorities are protecting full-time Torah study, keeping yeshiva students out of the army and funding the Haredi school system. On other issues it usually sides with the right.",
+                   he: 'המפלגה של החרדים האשכנזים (משפחות שהגיעו בעיקר מאירופה). סדרי העדיפויות העליונים שלה הם שמירה על לימוד תורה במשרה מלאה, פטור מצבא לתלמידי ישיבות ומימון מערכת החינוך החרדית. בשאר הנושאים היא בדרך כלל מצטרפת לימין.' },
+            rzp: { en: "The party of the religious Zionist right, whose voters include many settlers. It wants more settlement and Israeli sovereignty in the West Bank (Judea and Samaria), opposes a Palestinian state and wants a bigger place for Judaism in public life. Its voters serve in the army in high numbers.",
+                   he: 'מפלגת הימין הדתי-לאומי, שבין מצביעיה מתנחלים רבים. היא רוצה יותר התיישבות וריבונות ישראלית ביהודה ושומרון, מתנגדת למדינה פלסטינית ורוצה יותר מקום ליהדות בחיים הציבוריים. מצביעיה משרתים בצבא בשיעורים גבוהים.' },
+            otzma: { en: "A far-right nationalist party led by Itamar Ben-Gvir. It wants tougher policing and punishment, more settlement, Gazans encouraged to leave, and the replacement of officials it sees as blocking the right, such as the Attorney General.",
+                     he: 'מפלגת ימין קיצוני לאומנית בראשות איתמר בן גביר. היא רוצה שיטור וענישה קשוחים יותר, יותר התיישבות, עידוד הגירה של תושבי עזה והחלפת בעלי תפקידים שלדעתה חוסמים את הימין, כמו היועצת המשפטית לממשלה.' }
+        };
+
+        // A clickable party name that opens the party popup
+        const partyLink = (p, inner) => `<button type="button" class="party-link" onclick="openParty('${p.id}')" title="${lang === 'he' ? 'עוד על המפלגה' : 'About this party'}">${inner}</button>`;
+
+        let openPartyId = null;
+        function openParty(id) {
+            openPartyId = id;
+            renderPartyDialog();
+            const d = document.getElementById('party-dialog');
+            if (!d.open) { d.showModal ? d.showModal() : d.setAttribute('open', ''); }
+            d.scrollTop = 0;
+        }
+        function closeParty() {
+            const d = document.getElementById('party-dialog');
+            d.close ? d.close() : d.removeAttribute('open');
+            openPartyId = null;
+        }
+        function renderPartyDialog() {
+            const p = parties.find(x => x.id === openPartyId);
+            if (!p) return;
+            const he = lang === 'he';
+            const seats = seatsNow()[p.id] || 0;
+            const status = p.withdrew ? (he ? 'פרשה מהמרוץ' : 'Withdrew from the race')
+                : p.threshold ? (he ? 'לא עברה את אחוז החסימה' : "Didn't pass the threshold")
+                : `${seats} ${he ? 'מנדטים בבחירות' : 'seats in the election'}`;
+            const rows = [
+                [{ en: 'Security and Palestinians', he: 'ביטחון והפלסטינים' }, p.stance.sec],
+                [{ en: 'Haredi draft', he: 'גיוס חרדים' }, p.stance.draft],
+                [{ en: 'Courts', he: 'מערכת המשפט' }, p.stance.court],
+                [{ en: 'Oct 7 inquiry', he: 'חקירת 7 באוקטובר' }, p.stance.inquiry]
+            ];
+            const rec = (COALITION.recommendations || {})[p.id];
+            const recText = rec === 'eisenkot' ? (he ? 'המליצה על גדי איזנקוט לראשות הממשלה.' : 'Recommended Gadi Eisenkot for Prime Minister.')
+                : rec === 'netanyahu' ? (he ? 'המליצה על בנימין נתניהו לראשות הממשלה.' : 'Recommended Benjamin Netanyahu for Prime Minister.')
+                : rec === 'none' ? (he ? 'לא המליצה על אף מועמד לראשות הממשלה.' : 'Did not recommend anyone for Prime Minister.')
+                : '';
+            const node = compassNodes.find(n => n.key === (['shas', 'utj'].includes(p.id) ? 'haredi' : p.id));
+            const h = (en, hw) => `<h4 class="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-1.5">${he ? hw : en}</h4>`;
+            document.getElementById('party-dialog-body').innerHTML = `
+                <div class="flex items-start justify-between gap-3 mb-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1"><span class="w-4 h-4 rounded shrink-0" style="background:${p.color}"></span><h3 id="party-dialog-title" class="font-display text-2xl font-bold text-ink">${t(p.name)}${he ? '' : ` <span class="gloss text-lg">${p.name.he}</span>`}</h3></div>
+                        <div class="text-base text-slate-500">${t(p.leader)}</div>
+                        <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-sm font-bold" style="${p.threshold ? 'background:#E1E7F1;color:#3A4562' : `background:${p.color};color:${p.ink}`}">${status}</span>
+                    </div>
+                    <button type="button" onclick="closeParty()" class="shrink-0 w-9 h-9 rounded-full border border-slate-600 text-slate-400 hover:text-ink hover:border-slate-400" aria-label="${he ? 'סגירה' : 'Close'}"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="space-y-5 text-base text-slate-300 leading-relaxed">
+                    <section>${h('In plain words', 'במילים פשוטות')}<p class="text-ink">${t(PARTY_ABOUT[p.id] || p.desc)}</p></section>
+                    <section>${h('Who they are', 'מי הם')}<p>${t(p.desc)}</p></section>
+                    <section>${h('Where they stand', 'איפה הם עומדים')}
+                        <dl class="divide-y divide-slate-700 rounded-xl panel-deep">${rows.map(([k, v]) => `<div class="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-3 px-3 py-2"><dt class="font-semibold text-ink">${t(k)}</dt><dd class="sm:col-span-2">${t(v)}</dd></div>`).join('')}</dl>
+                    </section>
+                    <section>${h('Red lines', 'קווים אדומים')}<p>${t(p.redline)}</p></section>
+                    ${recText ? `<section>${h('After the election', 'אחרי הבחירות')}<p>${recText}</p></section>` : ''}
+                    ${node ? `<section>${h('On the party map', 'במפת המפלגות')}<p>${t(node.desc)}</p></section>` : ''}
+                    <p class="text-sm text-slate-500 pt-3 border-t border-slate-700">${he ? 'זה סיכום פשוט. כדאי לקרוא את המצע של המפלגה עצמה לפני שמחליטים משהו.' : "This is a simplified summary. Read the party's own platform before deciding anything."}</p>
+                </div>`;
+        }
+
         function renderPartyCards() {
             const he = lang === 'he';
             const election = currentAppMode === 'election';
@@ -3306,7 +3405,8 @@
             document.getElementById('party-cards-grid').innerHTML = inKnesset().map(p => {
                 const on = selectedCoalition.has(p.id);
                 return `
-                <button type="button" onclick="toggleParty('${p.id}')" aria-pressed="${on}" class="text-start rounded-2xl p-4 transition border-2 flex flex-col justify-between ${on ? 'bg-slate-900 border-sky-400' : 'panel-deep border-slate-800 hover:border-slate-600'}">
+                <div class="relative">
+                <button type="button" onclick="toggleParty('${p.id}')" aria-pressed="${on}" class="w-full h-full pb-14 text-start rounded-2xl p-4 transition border-2 flex flex-col justify-between ${on ? 'bg-slate-900 border-sky-400' : 'panel-deep border-slate-800 hover:border-slate-600'}">
                     <div class="w-full">
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <span class="px-2.5 py-0.5 rounded-full text-sm font-bold" style="background:${p.color};color:${p.ink}">${seats[p.id]} ${he ? 'מנדטים' : 'seats'}</span>${p.threshold ? `<span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-200">${he ? 'על הסף' : 'On the threshold'}</span>` : ''}
@@ -3317,7 +3417,9 @@
                         <p class="text-base text-slate-300 leading-relaxed">${t(p.desc)}</p>
                         ${election ? `<p class="text-sm text-slate-400 mt-3 pt-3 border-t border-slate-800"><strong class="text-slate-200">${he ? 'קווים אדומים:' : 'Red lines:'}</strong> ${t(p.redline)}</p>` : ''}
                     </div>
-                </button>`;
+                </button>
+                <button type="button" onclick="openParty('${p.id}')" class="absolute bottom-3 start-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-600 hover:border-slate-400 text-sm font-semibold text-ink"><i class="fa-solid fa-circle-info"></i>${he ? 'מה המפלגה רוצה' : 'What they stand for'}</button>
+                </div>`;
             }).join('');
         }
 
@@ -3725,6 +3827,7 @@
             renderIsraelSeatBar();
             renderStanceTable();
             renderCompass();
+            if (openPartyId) renderPartyDialog();
             renderEra();
             renderJudicialRows();
             updateThresholdSim(document.getElementById('threshold-slider').value);
@@ -3760,5 +3863,8 @@
 
         window.addEventListener('DOMContentLoaded', () => { setLang(lang); setupNavTracking(); });
     </script>
+    <dialog id="party-dialog" class="party-dialog" aria-labelledby="party-dialog-title" onclick="if (event.target === this) closeParty()" onclose="openPartyId = null">
+        <div id="party-dialog-body" class="p-5 sm:p-7"></div>
+    </dialog>
 </body>
 </html>
